@@ -99,9 +99,22 @@ jobs:
 
       - name: resolve image tag
         id: tag
+        # Passed through env, never pasted into the script: ${{ }} is expanded
+        # before the shell runs, so a crafted tag would execute as code.
+        env:
+          INPUT_IMAGE_TAG: ${{ github.event.inputs.image_tag }}
+          BUILD_OUTPUT_TAG: ${{ needs.build.outputs.tag }}
         run: |
-          TAG="${{ github.event.inputs.image_tag }}"
-          [ -z "$TAG" ] && TAG="${{ needs.build.outputs.tag }}"
+          TAG="$INPUT_IMAGE_TAG"
+          [ -z "$TAG" ] && TAG="$BUILD_OUTPUT_TAG"
+
+          # The tag also ends up in a command line on the server, so accept
+          # only what Docker itself allows in a tag.
+          if [[ ! "$TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo "::error::image_tag is not a valid Docker tag"
+            exit 1
+          fi
+
           echo "value=$TAG" >> "$GITHUB_OUTPUT"
           echo "Deploying tag: $TAG"
 
@@ -129,10 +142,12 @@ jobs:
             "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ vars.DEPLOY_PATH || '~/stacks/portfolio-site' }}/docker-stack.yml"
 
       - name: deploy stack
+        env:
+          IMAGE_TAG: ${{ steps.tag.outputs.value }}
         run: |
           ssh -p "${{ vars.DEPLOY_SSH_PORT || 22 }}" \
             "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
-            "IMAGE_TAG='${{ steps.tag.outputs.value }}' bash -s" <<'REMOTE'
+            "IMAGE_TAG='${IMAGE_TAG}' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "${DEPLOY_PATH:-$HOME/stacks/portfolio-site}"
 
