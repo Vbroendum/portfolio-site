@@ -48,7 +48,9 @@ Say `codesandbox`.
    `validateProject`.
 3. **Types** - add it to the `DemoType` union in `web/lib/api/types.ts`.
 4. **Renderer** - add a case to `DemoBody` and a caption to `captionFor` in
-   `web/components/project-demo.tsx`.
+   `web/components/project-demo.tsx`. Iframes from any https host already pass
+   the Content-Security-Policy; a script or a browser-side fetch needs its
+   origin added in `web/lib/csp.ts`.
 5. **Editor** - add the option to the demo-type `Select` and a line to
    `DEMO_HINTS` in the project editor.
 6. **Docs** - add a row to the table in [cms.md](cms.md#choosing-a-demo-type).

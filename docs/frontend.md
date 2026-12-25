@@ -5,7 +5,7 @@ Next.js 16, App Router, TypeScript, Tailwind v4. Dark only.
 ## Route map
 
 ```
-proxy.ts                  locale redirects for unprefixed URLs (see i18n.md)
+proxy.ts                  locale redirects (see i18n.md) and the CSP header
 app/
   layout.tsx              fonts, <html lang>, metadataBase
   globals.css             design tokens, prose styles, syntax colours
@@ -152,6 +152,11 @@ navigate the parent page.
 - `/admin` and `/api` are disallowed in `robots.ts`, and the CMS layout sets
   `robots: { index: false }`.
 - `next.config.ts` allows remote images only from the API's `/media/**`.
+- `proxy.ts` sends a Content-Security-Policy with every response except
+  `/_next/` files. The policy is in `lib/csp.ts`. Scripts must come from the
+  site itself or carry the per-request nonce, so a new third-party script or
+  browser-side API needs its origin added there. Pages must keep rendering per
+  request: a prerendered page has no nonce and its scripts are blocked.
 
 ## Adding a public page
 
