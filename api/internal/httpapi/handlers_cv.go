@@ -1,11 +1,13 @@
 package httpapi
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
+	"github.com/vbroendum/portfolio/api/internal/cvpdf"
 	"github.com/vbroendum/portfolio/api/internal/models"
 	"github.com/vbroendum/portfolio/api/internal/store"
 )
@@ -17,6 +19,41 @@ func (s *Server) handleListCV(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.listCV(w, r, loc)
+}
+
+// handleCVPDF renders the live CV and site contact info as an A4 PDF.
+func (s *Server) handleCVPDF(w http.ResponseWriter, r *http.Request) {
+	loc, ok := publicLocale(w, r)
+	if !ok {
+		return
+	}
+	entries, err := s.store.ListCVEntries(r.Context(), "", loc)
+	if err != nil {
+		writeStoreErr(w, err, "cv")
+		return
+	}
+	settings, err := s.store.GetAllSettings(r.Context(), loc)
+	if err != nil {
+		writeStoreErr(w, err, "settings")
+		return
+	}
+	data, err := cvpdf.Generate(loc, entries, settings, s.cfg.PublicSiteURL)
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, "pdf_error", "could not generate cv pdf")
+		return
+	}
+
+	disposition := "inline"
+	if r.URL.Query().Get("download") == "1" {
+		disposition = "attachment"
+	}
+	filename := cvpdf.Filename(settings, loc)
+
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`%s; filename="%s"`, disposition, filename))
+	w.Header().Set("Cache-Control", "public, max-age=300")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
 }
 
 // handleAdminListCV is raw: the CMS edits every language at once.

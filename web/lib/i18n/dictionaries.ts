@@ -87,6 +87,7 @@ const en = {
     other: "Also",
     empty: "No CV entries yet.",
     now: "now",
+    downloadPdf: "download pdf",
   },
   notFound: {
     title: "That page is not here.",
@@ -172,6 +173,7 @@ const da: Dictionary = {
     other: "Andet",
     empty: "Ingen CV-punkter endnu.",
     now: "nu",
+    downloadPdf: "hent pdf",
   },
   notFound: {
     title: "Den side findes ikke.",

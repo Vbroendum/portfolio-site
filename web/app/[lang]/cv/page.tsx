@@ -49,14 +49,24 @@ export default async function CVPage({ params }: Props) {
     <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="text-3xl">{dict.cv.title}</h1>
-        {settings.site?.email ? (
-          <a
-            href={`mailto:${settings.site.email}`}
-            className="font-mono text-[13px] text-muted no-underline hover:text-accent"
-          >
-            {settings.site.email}
-          </a>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-4">
+          {settings.site?.email ? (
+            <a
+              href={`mailto:${settings.site.email}`}
+              className="font-mono text-[13px] text-muted no-underline hover:text-accent"
+            >
+              {settings.site.email}
+            </a>
+          ) : null}
+          {cv.items.length > 0 ? (
+            <a
+              href={`/${locale}/cv.pdf?download=1`}
+              className="rounded border border-line px-3 py-1 font-mono text-[12px] text-fg no-underline transition-colors hover:border-accent hover:text-accent"
+            >
+              {dict.cv.downloadPdf}
+            </a>
+          ) : null}
+        </div>
       </div>
 
       {cv.items.length === 0 ? (

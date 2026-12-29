@@ -65,6 +65,7 @@ func (s *Server) Routes() http.Handler {
 		r.Get("/tech", s.handleListTech)
 
 		r.Get("/cv", s.handleListCV)
+		r.Get("/cv.pdf", s.handleCVPDF)
 		r.Get("/settings", s.handleGetSettings)
 		r.Get("/feed.xml", s.handleRSS)
 
