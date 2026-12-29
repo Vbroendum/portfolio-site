@@ -24,7 +24,7 @@ export async function cvPdfResponse(
   let res: Response;
   try {
     res = await fetch(`${INTERNAL}/api/v1/cv.pdf?${qs}`, {
-      next: { revalidate: 300, tags: ["cv", "settings"] },
+      cache: "no-store",
     });
   } catch {
     return new NextResponse("cv pdf unavailable", { status: 503 });
@@ -35,7 +35,8 @@ export async function cvPdfResponse(
 
   const headers = new Headers({
     "Content-Type": "application/pdf",
-    "Cache-Control": "public, max-age=300",
+    "Cache-Control": "no-store",
+    "CDN-Cache-Control": "no-store",
   });
   const disposition = res.headers.get("content-disposition");
   if (disposition) headers.set("Content-Disposition", disposition);
